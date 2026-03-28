@@ -23,23 +23,43 @@ npx karma start --single-run --include="**/auth.spec.ts"
 ### Routing
 
 ```
-''        → redirect to /login
 /login    → Login (standalone, no layout)
-/form     → SignalProductForm (standalone, no layout)
-''        → Layout (header wrapper)
-  └── ''  → HomePage
+''        → Layout (header wrapper) — protected by authGuard
+  └── /home  → HomePage
 **        → redirect to ''
 ```
 
-The `Layout` component wraps authenticated routes; unauthenticated routes (login, form) render without it.
+The `Layout` component wraps authenticated routes; unauthenticated routes (login) render without it.
+All routes under `Layout` are protected by `authGuard` (`src/app/core/guards/auth.guard.ts`).
 
 ### State Management
 
-`JeuStore` (`src/app/shared/stores/jeu.store.ts`) is the primary NgRx signal store. It holds the list of lottery games (`Jeu[]`), selection state, loading, and error. It calls `JeuService` which talks to `http://localhost:3000/api/`.
+`JeuStore` (`src/app/shared/stores/jeu.store.ts`) is the primary NgRx signal store. It holds the list of lottery games (`Jeu[]`), selection state, loading, and error. It calls `JeuService` which talks to `environment.apiUrl`.
 
 ### Auth
 
-`AuthService` (`src/app/core/services/auth.ts`) stores a JWT in `localStorage` and exposes user state as a signal. Login POSTs to `http://localhost:3000/api/auth/login`. No route guards are currently implemented.
+`AuthService` (`src/app/core/services/auth.ts`) stores a JWT in `localStorage` and exposes user state as a signal. Login POSTs to `environment.apiUrl/auth/login`.
+
+All `localStorage` accesses are guarded with `isPlatformBrowser()` for SSR compatibility — never call `localStorage` directly without this check.
+
+### HTTP Interceptor
+
+`authInterceptor` (`src/app/core/interceptors/auth.interceptor.ts`) automatically adds the `Authorization: Bearer <token>` header to every outgoing HTTP request. Registered in `app.config.ts` via `withInterceptors([authInterceptor])`.
+
+### Auth Guard
+
+`authGuard` (`src/app/core/guards/auth.guard.ts`) protects routes under `Layout`. On the server (SSR), it returns `true` unconditionally to avoid `localStorage` errors — the browser re-executes the guard client-side. On the browser, it checks `localStorage` for the token; if absent, redirects to `/login`.
+
+### Environments
+
+API base URL is configured per environment — never hardcode API URLs:
+
+| File | Used when |
+|---|---|
+| `src/environments/environment.ts` | `npm start` (dev) |
+| `src/environments/environment.prod.ts` | `ng build` (prod) |
+
+`angular.json` has `fileReplacements` configured to swap the file automatically at build time.
 
 ### Key Patterns
 
@@ -49,3 +69,4 @@ The `Layout` component wraps authenticated routes; unauthenticated routes (login
 - HTTP calls use `firstValueFrom()` to convert Observables to Promises
 - Strict TypeScript (`strict: true`, `strictTemplates: true`)
 - Prettier configured: 100-char line width, single quotes
+- Always use `isPlatformBrowser(PLATFORM_ID)` before accessing browser-only APIs (`localStorage`, `window`, `document`)
