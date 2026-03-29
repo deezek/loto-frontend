@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Auth } from '../../../core/services/auth';
+import { AuthService } from '../../../core/services/auth';
 import { Router } from '@angular/router';
 
 @Component({
@@ -15,7 +15,7 @@ import { Router } from '@angular/router';
 export class Login {
 
   private fb = inject(FormBuilder);
-  private authService = inject(Auth);
+  private authService = inject(AuthService);
   private router = inject(Router);
 
   isLoading = signal(false);
@@ -37,7 +37,6 @@ export class Login {
     this.authService.login({ email, password }).subscribe({
       next: (response) => {
         console.log("Login successful:", response);
-        localStorage.setItem('token', response.token);
         this.isLoading.set(false);
         this.router.navigate(['/home']);
       },

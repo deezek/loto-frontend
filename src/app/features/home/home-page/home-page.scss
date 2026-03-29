@@ -1,0 +1,70 @@
+$blue: #1557D4;
+$surface: #F2F4F8;
+$white: #ffffff;
+$text-dark: #0D1B3E;
+$text-muted: #6B7A99;
+
+
+:host {
+  display: block;
+  padding: 1.5rem 0 4rem;
+  background: $surface;
+  min-height: 100%;
+}
+
+// En-tête
+
+.page-header {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1.25rem 1.5rem;
+}
+
+.page-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: $text-dark;
+  margin: 0 0 0.6rem;
+  letter-spacing: -0.02em;
+
+  &::after {
+    content: '';
+    display: block;
+    width: 2rem;
+    height: 3px;
+    background: $blue;
+    margin-top: 0.6rem;
+  }
+}
+
+// Loading state
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 2rem;
+  gap: 1.25rem;
+}
+
+.loading-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba($blue, 0.15);
+  border-top-color: $blue;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.loading-text {
+  font-family: 'Sora', sans-serif;
+  font-size: 0.875rem;
+  color: $text-muted;
+  margin: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
